@@ -1,0 +1,193 @@
+"use client";
+import { useSearchParams, useRouter } from 'next/navigation';
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, AlertTriangle, CheckCircle2, XOctagon, Info, Loader2 } from 'lucide-react';
+import { ResponsiveContainer, RadialBarChart, RadialBar, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+
+function ResultsContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  
+  const score = parseInt(searchParams.get('score') || '0', 10);
+  const risk = searchParams.get('risk') || 'Unknown';
+  const violationsStr = searchParams.get('violations') || '[]';
+  const confidenceStr = searchParams.get('confidence') || '';
+  const confidence = confidenceStr ? parseFloat(confidenceStr) : null;
+  const topRiskFactorsStr = searchParams.get('top_risk_factors') || '[]';
+  const modelVersion = searchParams.get('model_version') || '';
+  
+  let violations: string[] = [];
+  let topRiskFactors: any[] = [];
+  try {
+    violations = JSON.parse(violationsStr);
+    topRiskFactors = JSON.parse(topRiskFactorsStr);
+  } catch(e) {}
+
+  const getRiskColor = (risk: string) => {
+    switch (risk.toLowerCase()) {
+      case 'minimal': return 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20';
+      case 'limited': return 'text-yellow-500 bg-yellow-500/10 border-yellow-500/20';
+      case 'high': return 'text-orange-500 bg-orange-500/10 border-orange-500/20';
+      case 'prohibited': return 'text-red-500 bg-red-500/10 border-red-500/20';
+      default: return 'text-zinc-500 bg-zinc-500/10 border-zinc-500/20';
+    }
+  };
+
+  const getRiskIcon = (risk: string) => {
+    switch (risk.toLowerCase()) {
+      case 'minimal': return <CheckCircle2 className="w-8 h-8 text-emerald-500" />;
+      case 'limited': return <Info className="w-8 h-8 text-yellow-500" />;
+      case 'high': return <AlertTriangle className="w-8 h-8 text-orange-500" />;
+      case 'prohibited': return <XOctagon className="w-8 h-8 text-red-500" />;
+      default: return null;
+    }
+  };
+
+  const chartData = [{ name: 'Score', score: score, fill: score >= 80 ? '#10b981' : score >= 60 ? '#f59e0b' : score >= 40 ? '#f97316' : '#ef4444'}];
+
+  return (
+    <div className="max-w-5xl mx-auto py-8 animate-in fade-in zoom-in-95 duration-700">
+      <button onClick={() => router.back()} className="inline-flex items-center text-sm text-zinc-400 hover:text-white mb-8 transition-colors">
+        <ArrowLeft className="w-4 h-4 mr-2" />
+        Back to Evaluation
+      </button>
+
+      <div className="grid md:grid-cols-3 gap-8 mb-8">
+        <div className="md:col-span-1 bg-zinc-900 border border-zinc-800 rounded-3xl p-8 flex flex-col items-center justify-center shadow-lg relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5" />
+          <h3 className="text-zinc-400 font-medium mb-4 z-10">Compliance Score</h3>
+          <div className="h-48 w-full z-10">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadialBarChart 
+                cx="50%" cy="50%" 
+                innerRadius="70%" outerRadius="100%" 
+                data={chartData} 
+                startAngle={180} endAngle={0}
+              >
+                <RadialBar background={{ fill: '#27272a' }} dataKey="score" cornerRadius={10} />
+              </RadialBarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/4 flex flex-col items-center">
+            <span className="text-6xl font-black tracking-tighter">{score}</span>
+            <span className="text-xs text-zinc-500 mt-1 uppercase font-bold tracking-widest">/ 100</span>
+          </div>
+        </div>
+
+        <div className="md:col-span-2 space-y-6">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg flex items-center space-x-6 relative overflow-hidden h-full">
+            <div className={`p-6 rounded-3xl border ${getRiskColor(risk)} relative z-10`}>
+              {getRiskIcon(risk)}
+            </div>
+            <div className="relative z-10">
+              <h3 className="text-zinc-400 font-medium mb-1 uppercase tracking-wider text-sm">Assessed Risk Level</h3>
+              <div className="text-4xl font-bold mb-2 capitalize tracking-tight">{risk} Risk</div>
+              <p className="text-sm text-zinc-500 leading-relaxed max-w-lg">
+                Based on heuristic evaluation and regulatory rule engines, this system falls into the <strong className="text-zinc-300">{risk.toLowerCase()}</strong> risk category according to global guidelines.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg w-full mb-8">
+        <h3 className="text-2xl font-semibold mb-6 pb-4 border-b border-zinc-800">Identified Violations & Warnings</h3>
+        {violations.length === 0 ? (
+          <div className="flex items-center space-x-4 text-emerald-500 bg-emerald-500/10 p-6 rounded-2xl border border-emerald-500/20">
+            <CheckCircle2 className="w-8 h-8" />
+            <div>
+              <h4 className="font-semibold text-lg">Fully Compliant</h4>
+              <p className="text-sm opacity-80 mt-1">No strict violations detected based on the provided inputs.</p>
+            </div>
+          </div>
+        ) : (
+          <ul className="grid gap-4">
+            {violations.map((v, i) => (
+              <li key={i} className="flex items-start space-x-4 text-red-400 bg-red-400/10 p-6 rounded-2xl border border-red-500/20 shadow-inner">
+                <AlertTriangle className="w-6 h-6 shrink-0 mt-0.5 text-red-500" />
+                <span className="text-base font-medium">{v}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* ML Engine Insights Section */}
+      {modelVersion && (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg w-full mb-8">
+          <div className="flex justify-between items-center mb-6 pb-4 border-b border-zinc-800">
+            <h3 className="text-2xl font-semibold">ML Engine Insights</h3>
+            <span className="text-sm border border-zinc-700 bg-zinc-800 px-3 py-1 rounded-full text-zinc-400 font-mono tracking-wider">
+              {modelVersion}
+            </span>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* Confidence Score */}
+            <div className="bg-zinc-800/30 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-center relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none" />
+              <h4 className="text-zinc-400 font-medium mb-4">Prediction Confidence</h4>
+              <div className="flex items-end space-x-4">
+                <span className="text-6xl font-black text-white tracking-tighter">
+                  {confidence !== null ? `${(confidence * 100).toFixed(0)}` : 'N/A'}
+                  {confidence !== null && <span className="text-2xl text-zinc-500 font-bold">%</span>}
+                </span>
+              </div>
+              <p className="text-sm text-zinc-500 mt-3 leading-relaxed">
+                {confidence !== null 
+                  ? "The model's internal probability confidence measuring certainty for the predicted risk level output." 
+                  : "Confidence score unavailable. Model prediction may have failed or fallen back to deterministic rules."}
+              </p>
+            </div>
+
+            {/* Top Risk Factors Chart */}
+            <div className="bg-zinc-800/30 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-center">
+              <h4 className="text-zinc-400 font-medium mb-4">Top Risk Factors (Feature Importance)</h4>
+              {topRiskFactors.length > 0 ? (
+                <div className="h-44 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={topRiskFactors} layout="vertical" margin={{ top: 0, right: 30, left: 10, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#3f3f46" />
+                      <XAxis type="number" hide />
+                      <YAxis dataKey="feature" type="category" axisLine={false} tickLine={false} tick={{ fill: '#a1a1aa', fontSize: 11 }} width={80} />
+                      <Tooltip 
+                        cursor={{fill: '#27272a'}} 
+                        contentStyle={{backgroundColor: '#18181b', borderColor: '#27272a', color: '#fff', borderRadius: '12px'}} 
+                        formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, 'Weight']} 
+                      />
+                      <Bar dataKey="importance" fill="#8b5cf6" radius={[0, 6, 6, 0]} barSize={16} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="h-44 flex items-center justify-center border border-dashed border-zinc-700 rounded-xl bg-zinc-900/50">
+                  <p className="text-sm text-zinc-500 italic">No feature importance data available.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      
+      <div className="flex justify-center mt-12">
+        <Link 
+          href="/"
+          className="inline-flex items-center justify-center rounded-full border border-zinc-700 bg-zinc-800/80 px-8 py-4 text-sm font-medium hover:bg-zinc-700 transition-all hover:-translate-y-1 shadow-md hover:shadow-xl group"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+          Return to Dashboard
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default function ResultsPage() {
+  return (
+    <Suspense fallback={<div className="flex justify-center py-24"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
+      <ResultsContent />
+    </Suspense>
+  );
+}

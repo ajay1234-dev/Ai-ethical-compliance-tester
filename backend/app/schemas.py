@@ -1,0 +1,22 @@
+from pydantic import BaseModel
+from typing import List, Optional, Dict, Any
+
+class EvaluationRequest(BaseModel):
+    name: str
+    domain: str
+    region: str
+    personal_data: bool
+    human_oversight: bool
+    bias_mitigation: bool
+    explainability: bool
+    data_sensitivity: str
+    description: str
+
+class EvaluationResponse(BaseModel):
+    risk_level: str
+    confidence: Optional[float] = None
+    model_version: str
+    compliance_score: int
+    violations: List[str]
+    recommendations: List[str]
+    top_risk_factors: List[Dict[str, Any]] = []
