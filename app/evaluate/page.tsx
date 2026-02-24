@@ -33,6 +33,8 @@ export default function EvaluatePage() {
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
       const res = await axios.post(`${API_URL}/evaluate`, formData);
+      console.log(res.data);
+
       const queryString = new URLSearchParams({
         score: res.data?.compliance_score?.toString() || '0',
         risk: res.data?.risk_level || 'Unknown',
@@ -40,7 +42,7 @@ export default function EvaluatePage() {
         confidence: res.data?.confidence != null ? res.data.confidence.toString() : '',
         top_risk_factors: JSON.stringify(res.data?.top_risk_factors || []),
         model_version: res.data?.model_version || '',
-        evaluated_traits: JSON.stringify(res.data?.evaluated_traits || {}),
+        input_summary: JSON.stringify(res.data?.input_summary || {}),
         score_breakdown: JSON.stringify(res.data?.score_breakdown || {})
       }).toString();
       

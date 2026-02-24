@@ -16,17 +16,17 @@ function ResultsContent() {
   const confidence = confidenceStr ? parseFloat(confidenceStr) : null;
   const topRiskFactorsStr = searchParams.get('top_risk_factors') || '[]';
   const modelVersion = searchParams.get('model_version') || '';
-  const evaluatedTraitsStr = searchParams.get('evaluated_traits') || '{}';
+  const inputSummaryStr = searchParams.get('input_summary') || '{}';
   const scoreBreakdownStr = searchParams.get('score_breakdown') || '{}';
   
   let violations: string[] = [];
   let topRiskFactors: any[] = [];
-  let evaluatedTraits: any = {};
+  let inputSummary: any = {};
   let scoreBreakdown: Record<string, number> = {};
   try {
     violations = JSON.parse(violationsStr);
     topRiskFactors = JSON.parse(topRiskFactorsStr);
-    evaluatedTraits = JSON.parse(evaluatedTraitsStr);
+    inputSummary = JSON.parse(inputSummaryStr);
     scoreBreakdown = JSON.parse(scoreBreakdownStr);
   } catch(e) {}
 
@@ -90,7 +90,7 @@ function ResultsContent() {
               <h3 className="text-zinc-400 font-medium mb-1 uppercase tracking-wider text-sm">Assessed Risk Level</h3>
               <div className="text-4xl font-bold mb-2 capitalize tracking-tight">{risk} Risk</div>
               <p className="text-sm text-zinc-500 leading-relaxed max-w-lg">
-                Based on heuristic evaluation and regulatory rule engines, this system falls into the <strong className="text-zinc-300">{risk.toLowerCase()}</strong> risk category according to global guidelines.
+                Based on a supervised Random Forest machine learning model combined with regulatory rule-based validation, this system falls into the <strong className="text-zinc-300">{risk.toLowerCase()}</strong> risk category according to global guidelines.
               </p>
             </div>
           </div>
@@ -125,39 +125,39 @@ function ResultsContent() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="space-y-1">
             <span className="text-sm text-zinc-500">Domain</span>
-            <p className="font-medium capitalize">{evaluatedTraits.domain || 'N/A'}</p>
+            <p className="font-medium capitalize">{inputSummary.domain ? inputSummary.domain : 'N/A'}</p>
           </div>
           <div className="space-y-1">
             <span className="text-sm text-zinc-500">Region</span>
-            <p className="font-medium uppercase">{evaluatedTraits.region || 'N/A'}</p>
+            <p className="font-medium uppercase">{inputSummary.region ? inputSummary.region : 'N/A'}</p>
           </div>
           <div className="space-y-1">
             <span className="text-sm text-zinc-500">Data Sensitivity</span>
-            <p className="font-medium capitalize">{evaluatedTraits.data_sensitivity || 'N/A'}</p>
+            <p className="font-medium capitalize">{inputSummary.data_sensitivity ? inputSummary.data_sensitivity : 'N/A'}</p>
           </div>
           
           <div className="space-y-1 pt-2">
             <span className="text-sm text-zinc-500 block">Processes Personal Data</span>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${evaluatedTraits.personal_data ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' : 'bg-zinc-800 text-zinc-400 border-zinc-700'}`}>
-              {evaluatedTraits.personal_data ? 'Yes' : 'No'}
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${inputSummary.processes_personal_data ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' : 'bg-zinc-800 text-zinc-400 border-zinc-700'}`}>
+              {inputSummary.processes_personal_data ? 'Yes' : 'No'}
             </span>
           </div>
           <div className="space-y-1 pt-2">
             <span className="text-sm text-zinc-500 block">Human Oversight</span>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${evaluatedTraits.human_oversight ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
-              {evaluatedTraits.human_oversight ? 'Enabled' : 'Not Enabled'}
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${inputSummary.human_oversight ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
+              {inputSummary.human_oversight ? 'Enabled' : 'Not Enabled'}
             </span>
           </div>
           <div className="space-y-1 pt-2">
             <span className="text-sm text-zinc-500 block">Bias Mitigation</span>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${evaluatedTraits.bias_mitigation ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
-              {evaluatedTraits.bias_mitigation ? 'Enabled' : 'Not Enabled'}
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${inputSummary.bias_mitigation ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
+              {inputSummary.bias_mitigation ? 'Enabled' : 'Not Enabled'}
             </span>
           </div>
           <div className="space-y-1 pt-2">
             <span className="text-sm text-zinc-500 block">Explainability</span>
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${evaluatedTraits.explainability ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
-              {evaluatedTraits.explainability ? 'Enabled' : 'Not Enabled'}
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${inputSummary.explainability ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
+              {inputSummary.explainability ? 'Enabled' : 'Not Enabled'}
             </span>
           </div>
         </div>

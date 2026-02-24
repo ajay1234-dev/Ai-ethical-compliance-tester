@@ -77,6 +77,17 @@ def evaluate_application(request: EvaluationRequest):
     elif final_score > 0:
         breakdown["Base Heuristic Score"] = final_score
 
+    # 6. Input Summary Mapping
+    input_summary_data = {
+        "domain": req_data.get("domain"),
+        "region": req_data.get("region"),
+        "data_sensitivity": req_data.get("data_sensitivity"),
+        "processes_personal_data": req_data.get("personal_data"),
+        "human_oversight": req_data.get("human_oversight"),
+        "bias_mitigation": req_data.get("bias_mitigation"),
+        "explainability": req_data.get("explainability")
+    }
+
     return EvaluationResponse(
         risk_level=risk_level,
         confidence=confidence,
@@ -85,7 +96,8 @@ def evaluate_application(request: EvaluationRequest):
         violations=violations,
         recommendations=recommendations,
         top_risk_factors=top_risk_factors,
-        evaluated_traits=req_data,
+        input_summary=input_summary_data,
+        evaluation_method="Machine Learning (Random Forest) + Regulatory Rule Engine",
         score_breakdown=breakdown
     )
 

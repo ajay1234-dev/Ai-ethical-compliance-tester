@@ -20,5 +20,6 @@ class EvaluationResponse(BaseModel):
     violations: List[str]
     recommendations: List[str]
     top_risk_factors: List[Dict[str, Any]] = []
-    evaluated_traits: Dict[str, Any]
+    input_summary: Dict[str, Any]
+    evaluation_method: str = "Machine Learning (Random Forest) + Regulatory Rule Engine"
     score_breakdown: Dict[str, int]
