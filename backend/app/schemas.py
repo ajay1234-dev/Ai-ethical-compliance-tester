@@ -20,3 +20,5 @@ class EvaluationResponse(BaseModel):
     violations: List[str]
     recommendations: List[str]
     top_risk_factors: List[Dict[str, Any]] = []
+    evaluated_traits: Dict[str, Any]
+    score_breakdown: Dict[str, int]

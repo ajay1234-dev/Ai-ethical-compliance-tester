@@ -31,14 +31,17 @@ export default function EvaluatePage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post('http://127.0.0.1:8000/evaluate', formData);
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+      const res = await axios.post(`${API_URL}/evaluate`, formData);
       const queryString = new URLSearchParams({
-        score: res.data.compliance_score.toString(),
-        risk: res.data.risk_level,
-        violations: JSON.stringify(res.data.violations),
-        confidence: res.data.confidence !== null ? res.data.confidence.toString() : '',
-        top_risk_factors: JSON.stringify(res.data.top_risk_factors || []),
-        model_version: res.data.model_version || ''
+        score: res.data?.compliance_score?.toString() || '0',
+        risk: res.data?.risk_level || 'Unknown',
+        violations: JSON.stringify(res.data?.violations || []),
+        confidence: res.data?.confidence != null ? res.data.confidence.toString() : '',
+        top_risk_factors: JSON.stringify(res.data?.top_risk_factors || []),
+        model_version: res.data?.model_version || '',
+        evaluated_traits: JSON.stringify(res.data?.evaluated_traits || {}),
+        score_breakdown: JSON.stringify(res.data?.score_breakdown || {})
       }).toString();
       
       router.push(`/results?${queryString}`);

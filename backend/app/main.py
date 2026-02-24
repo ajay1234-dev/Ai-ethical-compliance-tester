@@ -8,7 +8,7 @@ app = FastAPI(title="Ethical Compliance Checker API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -55,6 +55,28 @@ def evaluate_application(request: EvaluationRequest):
     if "EU AI Act Violation: Lack of human oversight in high-risk AI system." in violations:
         recommendations.append("Add a human-in-the-loop mechanism to your application.")
 
+    # 5. Score Breakdown Visualization
+    breakdown = {}
+    if req_data.get("human_oversight"): breakdown["Human Oversight Enabled"] = 20
+    if req_data.get("bias_mitigation"): breakdown["Bias Mitigation Active"] = 20
+    if req_data.get("explainability"): breakdown["Explainability Native"] = 20
+    if not req_data.get("personal_data"): breakdown["No Personal Data Processing"] = 20
+    if req_data.get("data_sensitivity") == "low": breakdown["Low Data Sensitivity"] = 10
+    if req_data.get("region") == "eu" and rule_score >= 80: breakdown["High EU AI Act Alignment"] = 10
+    
+    # Scale breakdown cosmetically if it doesn't match final_score exactly (since ML weights heavily)
+    current_breakdown_total = sum(breakdown.values())
+    if current_breakdown_total > 0 and final_score > 0:
+        scale_factor = final_score / current_breakdown_total
+        breakdown = {k: int(v * scale_factor) for k, v in breakdown.items()}
+        # Fix rounding error
+        diff = final_score - sum(breakdown.values())
+        if diff != 0 and breakdown:
+            first_key = list(breakdown.keys())[0]
+            breakdown[first_key] += diff
+    elif final_score > 0:
+        breakdown["Base Heuristic Score"] = final_score
+
     return EvaluationResponse(
         risk_level=risk_level,
         confidence=confidence,
@@ -62,6 +84,8 @@ def evaluate_application(request: EvaluationRequest):
         compliance_score=final_score,
         violations=violations,
         recommendations=recommendations,
-        top_risk_factors=top_risk_factors
+        top_risk_factors=top_risk_factors,
+        evaluated_traits=req_data,
+        score_breakdown=breakdown
     )
 

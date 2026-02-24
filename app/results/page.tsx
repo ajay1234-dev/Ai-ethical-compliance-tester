@@ -16,12 +16,18 @@ function ResultsContent() {
   const confidence = confidenceStr ? parseFloat(confidenceStr) : null;
   const topRiskFactorsStr = searchParams.get('top_risk_factors') || '[]';
   const modelVersion = searchParams.get('model_version') || '';
+  const evaluatedTraitsStr = searchParams.get('evaluated_traits') || '{}';
+  const scoreBreakdownStr = searchParams.get('score_breakdown') || '{}';
   
   let violations: string[] = [];
   let topRiskFactors: any[] = [];
+  let evaluatedTraits: any = {};
+  let scoreBreakdown: Record<string, number> = {};
   try {
     violations = JSON.parse(violationsStr);
     topRiskFactors = JSON.parse(topRiskFactorsStr);
+    evaluatedTraits = JSON.parse(evaluatedTraitsStr);
+    scoreBreakdown = JSON.parse(scoreBreakdownStr);
   } catch(e) {}
 
   const getRiskColor = (risk: string) => {
@@ -113,62 +119,113 @@ function ResultsContent() {
         )}
       </div>
 
-      {/* ML Engine Insights Section */}
+      {/* New AI System Summary Section */}
+      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg w-full mb-8">
+        <h3 className="text-2xl font-semibold mb-6 pb-4 border-b border-zinc-800">AI System Summary</h3>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="space-y-1">
+            <span className="text-sm text-zinc-500">Domain</span>
+            <p className="font-medium capitalize">{evaluatedTraits.domain || 'N/A'}</p>
+          </div>
+          <div className="space-y-1">
+            <span className="text-sm text-zinc-500">Region</span>
+            <p className="font-medium uppercase">{evaluatedTraits.region || 'N/A'}</p>
+          </div>
+          <div className="space-y-1">
+            <span className="text-sm text-zinc-500">Data Sensitivity</span>
+            <p className="font-medium capitalize">{evaluatedTraits.data_sensitivity || 'N/A'}</p>
+          </div>
+          
+          <div className="space-y-1 pt-2">
+            <span className="text-sm text-zinc-500 block">Processes Personal Data</span>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${evaluatedTraits.personal_data ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' : 'bg-zinc-800 text-zinc-400 border-zinc-700'}`}>
+              {evaluatedTraits.personal_data ? 'Yes' : 'No'}
+            </span>
+          </div>
+          <div className="space-y-1 pt-2">
+            <span className="text-sm text-zinc-500 block">Human Oversight</span>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${evaluatedTraits.human_oversight ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
+              {evaluatedTraits.human_oversight ? 'Enabled' : 'Not Enabled'}
+            </span>
+          </div>
+          <div className="space-y-1 pt-2">
+            <span className="text-sm text-zinc-500 block">Bias Mitigation</span>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${evaluatedTraits.bias_mitigation ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
+              {evaluatedTraits.bias_mitigation ? 'Enabled' : 'Not Enabled'}
+            </span>
+          </div>
+          <div className="space-y-1 pt-2">
+            <span className="text-sm text-zinc-500 block">Explainability</span>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${evaluatedTraits.explainability ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}`}>
+              {evaluatedTraits.explainability ? 'Enabled' : 'Not Enabled'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Model Transparency Section */}
       {modelVersion && (
         <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg w-full mb-8">
           <div className="flex justify-between items-center mb-6 pb-4 border-b border-zinc-800">
-            <h3 className="text-2xl font-semibold">ML Engine Insights</h3>
+            <h3 className="text-2xl font-semibold">Model Transparency</h3>
             <span className="text-sm border border-zinc-700 bg-zinc-800 px-3 py-1 rounded-full text-zinc-400 font-mono tracking-wider">
               {modelVersion}
             </span>
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
-            {/* Confidence Score */}
             <div className="bg-zinc-800/30 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-center relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none" />
               <h4 className="text-zinc-400 font-medium mb-4">Prediction Confidence</h4>
               <div className="flex items-end space-x-4">
                 <span className="text-6xl font-black text-white tracking-tighter">
-                  {confidence !== null ? `${(confidence * 100).toFixed(0)}` : 'N/A'}
+                  {confidence !== null ? `${(confidence * 100).toFixed(2)}` : 'N/A'}
                   {confidence !== null && <span className="text-2xl text-zinc-500 font-bold">%</span>}
                 </span>
               </div>
-              <p className="text-sm text-zinc-500 mt-3 leading-relaxed">
-                {confidence !== null 
-                  ? "The model's internal probability confidence measuring certainty for the predicted risk level output." 
-                  : "Confidence score unavailable. Model prediction may have failed or fallen back to deterministic rules."}
-              </p>
             </div>
 
-            {/* Top Risk Factors Chart */}
             <div className="bg-zinc-800/30 p-6 rounded-2xl border border-zinc-800 flex flex-col justify-center">
-              <h4 className="text-zinc-400 font-medium mb-4">Top Risk Factors (Feature Importance)</h4>
+              <h4 className="text-zinc-400 font-medium mb-4">Top 3 Risk Factors</h4>
               {topRiskFactors.length > 0 ? (
-                <div className="h-44 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={topRiskFactors} layout="vertical" margin={{ top: 0, right: 30, left: 10, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#3f3f46" />
-                      <XAxis type="number" hide />
-                      <YAxis dataKey="feature" type="category" axisLine={false} tickLine={false} tick={{ fill: '#a1a1aa', fontSize: 11 }} width={80} />
-                      <Tooltip 
-                        cursor={{fill: '#27272a'}} 
-                        contentStyle={{backgroundColor: '#18181b', borderColor: '#27272a', color: '#fff', borderRadius: '12px'}} 
-                        formatter={(value: number) => [`${(value * 100).toFixed(1)}%`, 'Weight']} 
-                      />
-                      <Bar dataKey="importance" fill="#8b5cf6" radius={[0, 6, 6, 0]} barSize={16} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                <ul className="space-y-3">
+                  {topRiskFactors.slice(0, 3).map((factor, idx) => (
+                    <li key={idx} className="flex justify-between items-center text-sm p-3 rounded-lg border border-zinc-800/50 bg-zinc-900/50">
+                      <span className="font-medium text-zinc-300">{factor.feature}</span>
+                      <span className="text-zinc-500 font-mono">{(factor.importance * 100).toFixed(1)}% weight</span>
+                    </li>
+                  ))}
+                </ul>
               ) : (
-                <div className="h-44 flex items-center justify-center border border-dashed border-zinc-700 rounded-xl bg-zinc-900/50">
-                  <p className="text-sm text-zinc-500 italic">No feature importance data available.</p>
+                <div className="h-24 flex items-center justify-center border border-dashed border-zinc-700 rounded-xl bg-zinc-900/50">
+                  <p className="text-sm text-zinc-500 italic">No feature data available.</p>
                 </div>
               )}
             </div>
           </div>
         </div>
       )}
+
+      {/* Compliance Score Breakdown */}
+      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg w-full mb-8">
+        <h3 className="text-2xl font-semibold mb-6 pb-4 border-b border-zinc-800">Compliance Score Breakdown</h3>
+        <div className="space-y-3 max-w-2xl">
+          {Object.entries(scoreBreakdown).map(([key, val], idx) => (
+            <div key={idx} className="flex justify-between items-center text-base p-4 rounded-xl border border-zinc-800/50 bg-zinc-800/20">
+              <span className="font-medium text-zinc-300">{key}</span>
+              <span className="text-emerald-400 font-bold tracking-tight bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                +{val}
+              </span>
+            </div>
+          ))}
+          <div className="flex justify-between items-center text-lg p-5 mt-4 rounded-xl border border-blue-500/20 bg-blue-500/10">
+            <span className="font-semibold text-white">Total Dynamic Score</span>
+            <span className="text-blue-400 font-black tracking-tighter">
+              {score} / 100
+            </span>
+          </div>
+        </div>
+      </div>
 
       
       <div className="flex justify-center mt-12">
