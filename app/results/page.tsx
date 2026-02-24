@@ -1,6 +1,6 @@
 "use client";
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, AlertTriangle, CheckCircle2, XOctagon, Info, Loader2 } from 'lucide-react';
 import { ResponsiveContainer, RadialBarChart, RadialBar, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
@@ -16,17 +16,25 @@ function ResultsContent() {
   const confidence = confidenceStr ? parseFloat(confidenceStr) : null;
   const topRiskFactorsStr = searchParams.get('top_risk_factors') || '[]';
   const modelVersion = searchParams.get('model_version') || '';
-  const inputSummaryStr = searchParams.get('input_summary') || '{}';
   const scoreBreakdownStr = searchParams.get('score_breakdown') || '{}';
   
+  const [inputSummary, setInputSummary] = useState<any>({});
+
+  useEffect(() => {
+    const savedSummary = localStorage.getItem('app_input_summary');
+    if (savedSummary) {
+      try {
+        setInputSummary(JSON.parse(savedSummary));
+      } catch (e) { }
+    }
+  }, []);
+
   let violations: string[] = [];
   let topRiskFactors: any[] = [];
-  let inputSummary: any = {};
   let scoreBreakdown: Record<string, number> = {};
   try {
     violations = JSON.parse(violationsStr);
     topRiskFactors = JSON.parse(topRiskFactorsStr);
-    inputSummary = JSON.parse(inputSummaryStr);
     scoreBreakdown = JSON.parse(scoreBreakdownStr);
   } catch(e) {}
 
@@ -90,7 +98,7 @@ function ResultsContent() {
               <h3 className="text-zinc-400 font-medium mb-1 uppercase tracking-wider text-sm">Assessed Risk Level</h3>
               <div className="text-4xl font-bold mb-2 capitalize tracking-tight">{risk} Risk</div>
               <p className="text-sm text-zinc-500 leading-relaxed max-w-lg">
-                Based on a supervised Random Forest machine learning model combined with regulatory rule-based validation, this system falls into the <strong className="text-zinc-300">{risk.toLowerCase()}</strong> risk category according to global guidelines.
+                Based on a supervised thinking machine learning model combined with regulatory rule-based validation, this system falls into the <strong className="text-zinc-300">{risk.toLowerCase()}</strong> risk category according to global guidelines.
               </p>
             </div>
           </div>
@@ -125,15 +133,15 @@ function ResultsContent() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="space-y-1">
             <span className="text-sm text-zinc-500">Domain</span>
-            <p className="font-medium capitalize">{inputSummary.domain ? inputSummary.domain : 'N/A'}</p>
+            <p className="font-medium capitalize">{inputSummary.domain ?? 'N/A'}</p>
           </div>
           <div className="space-y-1">
             <span className="text-sm text-zinc-500">Region</span>
-            <p className="font-medium uppercase">{inputSummary.region ? inputSummary.region : 'N/A'}</p>
+            <p className="font-medium uppercase">{inputSummary.region ?? 'N/A'}</p>
           </div>
           <div className="space-y-1">
             <span className="text-sm text-zinc-500">Data Sensitivity</span>
-            <p className="font-medium capitalize">{inputSummary.data_sensitivity ? inputSummary.data_sensitivity : 'N/A'}</p>
+            <p className="font-medium capitalize">{inputSummary.data_sensitivity ?? 'N/A'}</p>
           </div>
           
           <div className="space-y-1 pt-2">

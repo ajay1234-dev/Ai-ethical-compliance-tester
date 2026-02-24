@@ -42,9 +42,12 @@ export default function EvaluatePage() {
         confidence: res.data?.confidence != null ? res.data.confidence.toString() : '',
         top_risk_factors: JSON.stringify(res.data?.top_risk_factors || []),
         model_version: res.data?.model_version || '',
-        input_summary: JSON.stringify(res.data?.input_summary || {}),
         score_breakdown: JSON.stringify(res.data?.score_breakdown || {})
       }).toString();
+      
+      // Store bulky objects directly to avoid Next.js router URL string length truncation
+      localStorage.setItem('app_input_summary', JSON.stringify(res.data?.input_summary || {}));
+
       
       router.push(`/results?${queryString}`);
     } catch (error) {

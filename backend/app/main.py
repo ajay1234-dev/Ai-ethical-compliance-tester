@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.schemas import EvaluationRequest, EvaluationResponse
+from app.schemas import EvaluationRequest, EvaluationResponse, InputSummary
 from app.ml_engine import predict_risk
 from app.rule_engine import evaluate_rules
 
@@ -78,15 +78,15 @@ def evaluate_application(request: EvaluationRequest):
         breakdown["Base Heuristic Score"] = final_score
 
     # 6. Input Summary Mapping
-    input_summary_data = {
-        "domain": req_data.get("domain"),
-        "region": req_data.get("region"),
-        "data_sensitivity": req_data.get("data_sensitivity"),
-        "processes_personal_data": req_data.get("personal_data"),
-        "human_oversight": req_data.get("human_oversight"),
-        "bias_mitigation": req_data.get("bias_mitigation"),
-        "explainability": req_data.get("explainability")
-    }
+    input_summary_data = InputSummary(
+        domain=req_data.get("domain", "Unknown"),
+        region=req_data.get("region", "global"),
+        data_sensitivity=req_data.get("data_sensitivity", "low"),
+        processes_personal_data=req_data.get("personal_data", False),
+        human_oversight=req_data.get("human_oversight", False),
+        bias_mitigation=req_data.get("bias_mitigation", False),
+        explainability=req_data.get("explainability", False)
+    )
 
     return EvaluationResponse(
         risk_level=risk_level,
