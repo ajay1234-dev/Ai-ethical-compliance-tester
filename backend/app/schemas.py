@@ -24,11 +24,10 @@ class InputSummary(BaseModel):
 class EvaluationResponse(BaseModel):
     risk_level: str
     confidence: Optional[float] = None
-    model_version: str
+    model_type: str = "Fully ML-based Ethical Risk Predictor"
     compliance_score: int
-    violations: List[str]
+    ethical_flags: List[str]
     recommendations: List[str]
     top_risk_factors: List[Dict[str, Any]] = []
     input_summary: InputSummary
-    evaluation_method: str = "Machine Learning (Random Forest) + Regulatory Rule Engine"
-    score_breakdown: Dict[str, int]
+    score_breakdown: Dict[str, int] = {}

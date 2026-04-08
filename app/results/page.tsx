@@ -11,11 +11,12 @@ function ResultsContent() {
   
   const score = parseInt(searchParams.get('score') || '0', 10);
   const risk = searchParams.get('risk') || 'Unknown';
-  const violationsStr = searchParams.get('violations') || '[]';
+  const flagsStr = searchParams.get('ethical_flags') || '[]';
+  const recommendationsStr = searchParams.get('recommendations') || '[]';
   const confidenceStr = searchParams.get('confidence') || '';
   const confidence = confidenceStr ? parseFloat(confidenceStr) : null;
   const topRiskFactorsStr = searchParams.get('top_risk_factors') || '[]';
-  const modelVersion = searchParams.get('model_version') || '';
+  const modelType = searchParams.get('model_type') || '';
   const scoreBreakdownStr = searchParams.get('score_breakdown') || '{}';
   
   const [inputSummary, setInputSummary] = useState<any>({});
@@ -29,11 +30,13 @@ function ResultsContent() {
     }
   }, []);
 
-  let violations: string[] = [];
+  let ethicalFlags: string[] = [];
+  let recommendations: string[] = [];
   let topRiskFactors: any[] = [];
   let scoreBreakdown: Record<string, number> = {};
   try {
-    violations = JSON.parse(violationsStr);
+    ethicalFlags = JSON.parse(flagsStr);
+    recommendations = JSON.parse(recommendationsStr);
     topRiskFactors = JSON.parse(topRiskFactorsStr);
     scoreBreakdown = JSON.parse(scoreBreakdownStr);
   } catch(e) {}
@@ -106,18 +109,18 @@ function ResultsContent() {
       </div>
 
       <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg w-full mb-8">
-        <h3 className="text-2xl font-semibold mb-6 pb-4 border-b border-zinc-800">Identified Violations & Warnings</h3>
-        {violations.length === 0 ? (
+        <h3 className="text-2xl font-semibold mb-6 pb-4 border-b border-zinc-800">Identified Ethical Flags</h3>
+        {ethicalFlags.length === 0 ? (
           <div className="flex items-center space-x-4 text-emerald-500 bg-emerald-500/10 p-6 rounded-2xl border border-emerald-500/20">
             <CheckCircle2 className="w-8 h-8" />
             <div>
               <h4 className="font-semibold text-lg">Fully Compliant</h4>
-              <p className="text-sm opacity-80 mt-1">No strict violations detected based on the provided inputs.</p>
+              <p className="text-sm opacity-80 mt-1">No ethical flags detected based on the provided inputs.</p>
             </div>
           </div>
         ) : (
           <ul className="grid gap-4">
-            {violations.map((v, i) => (
+            {ethicalFlags.map((v, i) => (
               <li key={i} className="flex items-start space-x-4 text-red-400 bg-red-400/10 p-6 rounded-2xl border border-red-500/20 shadow-inner">
                 <AlertTriangle className="w-6 h-6 shrink-0 mt-0.5 text-red-500" />
                 <span className="text-base font-medium">{v}</span>
@@ -126,6 +129,20 @@ function ResultsContent() {
           </ul>
         )}
       </div>
+
+      {recommendations.length > 0 && (
+      <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg w-full mb-8">
+        <h3 className="text-2xl font-semibold mb-6 pb-4 border-b border-zinc-800">Actionable Recommendations</h3>
+        <ul className="grid gap-4">
+          {recommendations.map((rec, i) => (
+            <li key={i} className="flex items-start space-x-4 text-blue-400 bg-blue-400/10 p-6 rounded-2xl border border-blue-500/20 shadow-inner">
+              <Info className="w-6 h-6 shrink-0 mt-0.5 text-blue-500" />
+              <span className="text-base font-medium">{rec}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      )}
 
       {/* New AI System Summary Section */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg w-full mb-8">
@@ -172,12 +189,12 @@ function ResultsContent() {
       </div>
 
       {/* Model Transparency Section */}
-      {modelVersion && (
+      {modelType && (
         <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-lg w-full mb-8">
           <div className="flex justify-between items-center mb-6 pb-4 border-b border-zinc-800">
             <h3 className="text-2xl font-semibold">Model Transparency</h3>
             <span className="text-sm border border-zinc-700 bg-zinc-800 px-3 py-1 rounded-full text-zinc-400 font-mono tracking-wider">
-              {modelVersion}
+              {modelType}
             </span>
           </div>
 

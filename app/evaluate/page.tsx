@@ -38,10 +38,11 @@ export default function EvaluatePage() {
       const queryString = new URLSearchParams({
         score: res.data?.compliance_score?.toString() || '0',
         risk: res.data?.risk_level || 'Unknown',
-        violations: JSON.stringify(res.data?.violations || []),
+        ethical_flags: JSON.stringify(res.data?.ethical_flags || []),
+        recommendations: JSON.stringify(res.data?.recommendations || []),
         confidence: res.data?.confidence != null ? res.data.confidence.toString() : '',
         top_risk_factors: JSON.stringify(res.data?.top_risk_factors || []),
-        model_version: res.data?.model_version || '',
+        model_type: res.data?.model_type || '',
         score_breakdown: JSON.stringify(res.data?.score_breakdown || {})
       }).toString();
       
